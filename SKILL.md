@@ -25,8 +25,6 @@ allowed-tools:
   - Glob
   - Bash
   - AskUserQuestion
-  - WebSearch
-  - Skill
 ---
 
 # Test Strategy Review Mode
@@ -46,9 +44,15 @@ and BUILD ON its work — never repeat it.
 ## Read these inputs first (do not skip)
 ```bash
 setopt +o nomatch 2>/dev/null || true  # zsh compat
-SLUG=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
-BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null | tr '/' '-' || echo 'no-branch')
-PROJ="$HOME/.gstack/projects/$SLUG"
+# Derive SLUG/BRANCH exactly as gstack-review-log does (it runs
+# `eval "$(gstack-slug)"`), so we READ the same reviews.jsonl that
+# plan-eng-review WROTE. A plain `basename` would diverge for remote-derived
+# slugs, worktrees, or a custom $GSTACK_HOME — silently missing the eng log.
+eval "$(~/.claude/skills/gstack/bin/gstack-slug 2>/dev/null)" 2>/dev/null || true
+[ -z "${SLUG:-}" ] && SLUG=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
+[ -z "${BRANCH:-}" ] && BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null | tr '/' '-' || echo 'no-branch')
+GSTACK_HOME="${GSTACK_HOME:-$HOME/.gstack}"
+PROJ="$GSTACK_HOME/projects/$SLUG"
 # eng-review's findings — build on these, don't repeat them.
 ENG_LOG=$(grep '"skill":"plan-eng-review"' "$PROJ/$BRANCH-reviews.jsonl" 2>/dev/null | tail -1)
 [ -n "$ENG_LOG" ] && echo "ENG_REVIEW_FOUND: $ENG_LOG" || echo "NO_ENG_REVIEW (run /plan-eng-review first for best results)"
@@ -155,7 +159,9 @@ plan-eng-review already added — reference them explicitly and add what's missi
 rather than duplicating. Leave eng-review's existing test tasks in place.
 
 ## Review log (best-effort; no-op without gstack)
-After producing the outputs, persist the result so /ship's readiness dashboard sees it:
+After producing the outputs, write a review-log entry via `gstack-review-log` — same
+location and JSON format gstack itself uses, so any gstack-aware tooling can pick it
+up. No-op when gstack is absent (the `|| true` keeps the skill working standalone):
 ```bash
 TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo none)

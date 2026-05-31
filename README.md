@@ -26,6 +26,10 @@ Additive. eng-review keeps its quick test pass; this is the deeper layer and rea
 eng-review's review-log entry so it builds on those findings instead of repeating them.
 
 ## Install
-Standalone skill — clone into `~/.claude/skills/plan-test-review/`. No gstack edits
-required. Optionally integrates with gstack's `/ship` readiness dashboard via a
-best-effort review-log write (no-op if gstack is absent).
+Standalone skill — no gstack edits required:
+```
+git clone https://github.com/kaicianflone/plan-test-review ~/.claude/skills/plan-test-review
+```
+If gstack is installed, the skill writes a best-effort review-log entry via
+`gstack-review-log` in gstack's standard location and format (no-op if gstack is
+absent). It does not modify gstack or require it to run.
