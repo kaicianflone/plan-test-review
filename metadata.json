@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "organization": "kaicianflone",
+  "date": "May 2026",
+  "abstract": "Deep interactive test-strategy plan review. Runs after /plan-eng-review and builds on its tests. Audits the test pyramid, risk-weighted coverage per module, test quality, determinism/flakiness, and domain-specific suites (LLM evals, contract, e2e). Walks issues one at a time with STOP gates and appends a dedicated '## Test Plan' section to the plan file. Standalone skill modeled on parallel-orchestrate; placement is routing-only with zero gstack edits.",
+  "license": { "skill": "MIT" },
+  "instructionScope": "The SKILL.md instructs Claude to read the design doc, the plan file, and plan-eng-review's review-log entry, then run a four-section interactive review (core coverage, test quality, determinism/reliability, domain-specific), one AskUserQuestion per issue with STOP gates, and append a '## Test Plan' section to the plan. Best-effort review-log write to ~/.gstack/projects/<slug>/<branch>-reviews.jsonl via gstack-review-log so /ship's readiness dashboard sees it; no-op when gstack is absent.",
+  "requiredEnvVars": [],
+  "optionalEnvVars": [],
+  "requires": {
+    "tools": ["jq", "git"],
+    "siblingSkills": ["gstack/plan-eng-review", "gstack/ship"],
+    "subSkills": []
+  },
+  "networkSideEffects": {
+    "default": "disabled",
+    "note": "Local-first. Optional best-effort review-log write via gstack-review-log only when gstack is installed."
+  },
+  "trustedExternalSources": [
+    "https://github.com/kaicianflone/plan-test-review"
+  ]
+}
