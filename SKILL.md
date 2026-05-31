@@ -126,3 +126,55 @@ Evaluate and raise issues for:
   contracts tested?
 * **Browser & e2e** — for user-facing flows, note which `/qa` flows or e2e specs
   should cover them.
+
+## Required outputs (produce all of these after the four sections)
+
+### Test Plan Matrix (headline artifact)
+A table mapping every touched module to its planned test types and coverage target:
+
+| Module | Unit | Integration | E2E | Domain (eval/contract) | Coverage target |
+|--------|------|-------------|-----|------------------------|-----------------|
+| (module) | (cases) | (cases) | (cases) | (suite/eval) | (e.g. 90%) |
+
+### "NOT tested & why"
+List anything deliberately left untested with a one-line rationale each.
+
+### Regression-per-bug table
+| Known bug / failure mode | Source (eng-review / TODOS / new) | Planned test |
+|--------------------------|-----------------------------------|--------------|
+
+### TODOS.md updates
+Present each potential TODO as its own AskUserQuestion (never batched):
+**A)** Add to TODOS.md **B)** Skip **C)** Build it now.
+
+### Edit the plan — append a dedicated "## Test Plan" section
+After the user approves the findings, **append** (do not interleave) a `## Test Plan`
+section to the plan file. It contains the Test Plan Matrix, the regression-per-bug
+table, and the new test tasks. It **reviews and builds on** any test tasks
+plan-eng-review already added — reference them explicitly and add what's missing
+rather than duplicating. Leave eng-review's existing test tasks in place.
+
+## Review log (best-effort; no-op without gstack)
+After producing the outputs, persist the result so /ship's readiness dashboard sees it:
+```bash
+TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo none)
+~/.claude/skills/gstack/bin/gstack-review-log \
+  '{"skill":"plan-test-review","timestamp":"'"$TS"'","status":"STATUS","unresolved":N,"critical_gaps":N,"issues_found":N,"commit":"'"$COMMIT"'"}' \
+  2>/dev/null || true
+```
+STATUS is "clean" when there are 0 unresolved decisions and 0 critical gaps, else
+"issues_open". Substitute N from the review.
+
+## Completion summary
+Display: Step 0 frame written · Section 1-4 issues found (each) · Test Plan Matrix rows
+· NOT-tested items · regression rows · TODOS proposed · critical gaps · plan "## Test
+Plan" section appended (yes/no).
+
+## Unresolved decisions
+If the user skips a question, list it under "Unresolved decisions that may bite you
+later." Never silently default.
+
+## Next steps
+Suggest `/plan-devex-review` if DX scope exists and none has run, otherwise
+`/ship when ready`.
