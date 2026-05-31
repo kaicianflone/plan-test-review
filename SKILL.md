@@ -80,3 +80,49 @@ ls -d test/ tests/ spec/ __tests__/ e2e/ 2>/dev/null
 
 Present the Step 0 frame, then proceed to Section 1. If the risk surface is genuinely
 ambiguous, STOP and ask via AskUserQuestion before continuing.
+
+## How to raise every issue (applies to all four sections)
+For each issue found, call **AskUserQuestion** — one issue per call, never batched.
+Present 2-3 options including "do nothing" where reasonable. State your recommendation
+and WHY (map it to a testing preference above). When options differ in coverage,
+score each `Completeness: N/10`; when they differ in kind, write
+`Note: options differ in kind, not coverage`. Label issues NUMBER + option LETTER
+(e.g. 1A, 1B).
+
+**STOP after each question.** Do not proceed to the next section, and do not edit the
+plan, until the user answers. An "obvious fix" is still an issue and still needs
+explicit approval. If a section has zero findings, say "No issues, moving on."
+
+### Section 1 — Core coverage
+Evaluate and raise issues for:
+* **Pyramid balance** — is the unit/integration/e2e mix right for this change? Flag
+  over-reliance on slow e2e where a unit test would do, or vice versa.
+* **Risk-weighted coverage target per module** — assign each touched module a target
+  (e.g. money/auth paths 90%+, glue code lower). Flag modules with no target.
+* **Regression test per known bug + open TODO** — read `TODOS.md` if present; every
+  known bug and every failure mode eng-review flagged must have a planned test.
+
+### Section 2 — Test quality
+* **Assertion strength** — tests must assert behavior/outputs, not merely that code
+  runs without throwing.
+* **Mutation mindset** — for each key test, ask: would it fail if the implementation
+  were plausibly wrong? Flag tests that would pass against a broken impl.
+* **DRY / maintainability** — shared setup, no copy-pasted fixtures, readable intent.
+* **Fixtures / factories / test-data** — is there a deliberate strategy, or ad-hoc
+  inline data that will rot?
+
+### Section 3 — Determinism & reliability
+* **Flakiness sources** — time (`Date.now`, sleeps), randomness (unseeded), network
+  (real calls vs stubs), ordering (test interdependence), shared mutable state.
+* **Isolation** — each test sets up and tears down its own state.
+* **Speed budget** — is the suite fast enough to run on every commit? Flag slow paths.
+* **CI gating + parallelization** — are tests wired into CI as a merge gate? Can they
+  run in parallel safely?
+
+### Section 4 — Domain-specific
+* **LLM / prompt eval suites** — if the plan touches prompts/LLM calls, which eval
+  suites run, which cases get added, what baseline to compare against.
+* **Contract / API tests** — for new or changed API boundaries, are request/response
+  contracts tested?
+* **Browser & e2e** — for user-facing flows, note which `/qa` flows or e2e specs
+  should cover them.
